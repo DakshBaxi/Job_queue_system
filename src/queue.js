@@ -25,6 +25,7 @@ async function shutdown({ timeout = 30000 } = {}) {
       setTimeout(() => rej(new Error("Shutdown timeout")), timeout)
     )
   ]);
+  await client.quit();
 }
 
     async function start() {
@@ -41,6 +42,9 @@ async function shutdown({ timeout = 30000 } = {}) {
 
       const job = await getJob(jobId);
       if (!job) continue;
+  //     if (job.status !== "pending") {
+  //      continue;
+  // }
 
       startJob(job);
     }
