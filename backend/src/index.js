@@ -3,7 +3,7 @@ import crypto from "crypto"
 import { client, connectToRedis, enqueue, getJob, saveJob } from "./db/storage.js";
 import  {createJobSchema } from "./schemas/schema.js";
 import { validate } from "./middleware/middleware.js";
-
+import cors from "cors"
 
 
 
@@ -14,7 +14,7 @@ app.use(express.json());
 app.listen(5000, () => {
   console.log("Server is listnening on 5000")
 })
-
+app.use(cors())
 
 app.post("/api/jobs",
   // validate(createJobSchema),
@@ -23,6 +23,7 @@ app.post("/api/jobs",
     const id = crypto.randomUUID();
  
     const userId = req.headers["x-user-id"]
+
     if(!userId){
       return res.status(401).json({ error: "Unauthorized" })
     }

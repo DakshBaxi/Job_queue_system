@@ -3,8 +3,19 @@ export const handler = {
         const duration = parseInt(data?.duration || 1000);
         return new Promise(res => { setTimeout(res, duration) })
     },
-    API_CALL: async (data) => {
-        // This one handler handles ANY api-related job
-        return await fetch(data.url, { method: data.method });
-    },
-}
+  
+     API_CALL: async (data) => {
+    const res = await fetch(data.url, {
+      method: data.method || "GET",
+      headers: data.headers,
+      body: data.body ? JSON.stringify(data.body) : undefined
+    });
+
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status}`);
+    }
+  },
+
+ 
+  }
+
