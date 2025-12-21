@@ -1,7 +1,5 @@
 export function validate(schema) {
     return (req, res, next) => {
-        console.log("Middleware - req.body:", req.body);
-        console.log("Middleware - schema defined:", !!schema);
         if (!req.body) {
             return res.status(400).json({ error: "No body provided" });
         }

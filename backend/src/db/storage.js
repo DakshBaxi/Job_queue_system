@@ -27,6 +27,7 @@ export async function dequeue() {
     return null;
   }
 }
+
 export async function enqueue(id) {
   return await client.lPush("queue-pending", id)
 }
