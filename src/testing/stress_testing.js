@@ -1,5 +1,6 @@
-import { JobQueue } from "./queue.js";
-import { connectToRedis } from "./storage.js";
+
+import { connectToRedis } from "../db/storage.js";
+import { JobQueue } from "../queue/queue.js";
 
 const queue = JobQueue(3);
 

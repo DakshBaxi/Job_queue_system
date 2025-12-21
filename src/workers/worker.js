@@ -1,6 +1,7 @@
-import { JobQueue } from "./queue.js";
-import { client, connectToRedis } from "./storage.js";
+
+import { client, connectToRedis } from "../db/storage.js";
 import { startReclaimer } from "./background.js";
+import { JobQueue } from "../queue/queue.js";
 
 const concurrency = Number(process.env.CONCURRENCY || 3);
 

@@ -21,7 +21,7 @@ services:
   
   worker:
     build: .
-    command: node src/worker.js
+    command: node src/workers/worker.js
     depends_on:
       - redis
     environment:
