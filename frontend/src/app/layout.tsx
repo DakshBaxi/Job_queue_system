@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
+import { AuthSync } from "@/components/auth-sync";
 import {
   ClerkProvider,
   SignInButton,
@@ -10,7 +11,7 @@ import {
   SignedOut,
   UserButton,
 } from '@clerk/nextjs'
-import { AuthSync } from "@/components/auth-sync";
+
 
 const geistSans = Geist({
   variable: "--font-geist-sans",

@@ -1,37 +1,39 @@
 "use client";
 
-import { useAuth } from "@/hooks/use-auth";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
-import { DashboardHeader } from "@/components/dashboard-header";
+import { useUser } from "@clerk/nextjs";
+import { DashboardSidebar } from "@/components/dashboard-sidebar";
 
 export default function DashboardShell({
     children,
 }: {
     children: React.ReactNode;
 }) {
-    const { userId, loading } = useAuth();
+    const { user, isLoaded } = useUser();
     const router = useRouter();
 
     useEffect(() => {
-        if (!loading && !userId) {
+        if (isLoaded && !user) {
             router.push("/");
         }
-    }, [loading, userId, router]);
+    }, [isLoaded, user, router]);
 
-    if (loading) {
-        return <div className="flex h-screen items-center justify-center">Loading...</div>;
+    if (!isLoaded) {
+        return <div className="flex h-screen items-center justify-center text-zinc-500">Loading application...</div>;
     }
 
-    if (!userId) {
-        return null; // Will redirect
+    if (!user) {
+        return null;
     }
 
     return (
-        <div className="flex min-h-screen flex-col">
-            <DashboardHeader />
-            <main className="flex-1 space-y-4 p-8 pt-6 container mx-auto">
-                {children}
+        <div className="flex min-h-screen bg-black text-white">
+            <DashboardSidebar />
+            <main className="flex-1 lg:pl-64 transition-all duration-300">
+                <div className="container mx-auto p-8 pt-10 animate-in fade-in slide-in-from-bottom-4 duration-500">
+                    {children}
+                </div>
             </main>
         </div>
     );

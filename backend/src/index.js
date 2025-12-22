@@ -5,8 +5,6 @@ import  {createJobSchema } from "./schemas/schema.js";
 import { validate } from "./middleware/middleware.js";
 import cors from "cors"
 
-
-
 const app = express();
 await connectToRedis()
 app.use(express.json());

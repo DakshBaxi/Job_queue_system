@@ -1,14 +1,25 @@
 "use client"
 
-import { useAuth } from "@/hooks/use-auth";
+
 import { ModeToggle } from "@/components/mode-toggle";
 import { Button } from "@/components/ui/button";
+import { SignOutButton, useUser } from "@clerk/nextjs";
 import { LogOut } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useEffect } from "react";
 
 export function DashboardHeader() {
-    const { logout, userId } = useAuth();
+    const {user,isLoaded} = useUser()
+    const router = useRouter()
+  useEffect(() => {
+     if (!isLoaded) return; // Wait for Clerk to load
+         if(!user){
+        // If session is not available, redirect to sign-in
+        router.push('/oauth/authorise/sign-in');
+        return
+      }
+  }, [user,isLoaded]);
 
     return (
         <header className="border-b">
@@ -28,12 +39,12 @@ export function DashboardHeader() {
                 </div>
                 <div className="flex flex-1 items-center justify-end space-x-2">
                     <span className="text-xs text-muted-foreground mr-2 font-mono">
-                        {userId?.slice(0, 8)}...
+                        {user?.id?.slice(0, 8)}...
                     </span>
                     <ModeToggle />
-                    <Button variant="ghost" size="icon" onClick={logout} title="Logout">
-                        <LogOut className="h-5 w-5" />
-                    </Button>
+                   <SignOutButton>
+      <button>Sign Out</button> {/* Custom button content */}
+    </SignOutButton>
                 </div>
             </div>
         </header>
