@@ -10,26 +10,27 @@ export function startReclaimer(interval) {
                 await client.sRem("jobs:running", jobId)
                 continue
             }
-         
+
             if (
-             job.status === "running" &&   now - job.runningAt > job.visibilityTimeout
+                job.status === "running" && now - job.runningAt > job.visibilityTimeout
             ) {
+                // CHANGED: only the worker that removes it may requeue it
+                if (await client.sRem("jobs:running", jobId) === 0) continue;
+
                 job.attempts++;
                 job.error = "Visibility timeout exceeded";
                 job.updatedAt = now;
                 if (job.attempts >= job.maxAttempts) {
                     job.status = "failed";
-                    await client.sRem("jobs:running", jobId);
                 } else {
                     job.status = "pending";
                     job.runningAt = null;
-                    await enqueue(job.id);
-                    await client.sRem("jobs:running", jobId);
                 }
 
+                // CHANGED: save first, then enqueue
                 await saveJob(job);
+                if (job.status === "pending") await enqueue(job.id);
             }
-
         }
     }, interval)
-} 
+}

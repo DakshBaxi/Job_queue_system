@@ -10,7 +10,7 @@ await connectToRedis();
 const queue = JobQueue(concurrency);
 queue.start();
 
-startReclaimer({ interval: 5000 });
+startReclaimer( 5000 );
 
 console.log("Worker started with concurrency:", concurrency);
 

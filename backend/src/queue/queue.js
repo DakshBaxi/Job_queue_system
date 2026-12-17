@@ -18,7 +18,7 @@ export function JobQueue(concurencyLimit) {
     console.log("Graceful shutdown initiated");
     shuttingDown = true;
 
-    // Force blocking client to disconnect to unblock dequeue if it's waiting
+   
     try {
       await blockingClient.disconnect();
     } catch (e) {
@@ -60,13 +60,14 @@ export function JobQueue(concurencyLimit) {
       scheduling = false;
     }
   }
-  async function startJob(job) {
+    async function startJob(job) {
     if (job.cancelled || job.status === "cancelled") {
       return;
     }
 
     // Increment before async ops to reserve the slot, but handle failure
     activeCount++;
+    let heartbeat; // CHANGED
 
     try {
       const workerToken = crypto.randomUUID();
@@ -76,6 +77,12 @@ export function JobQueue(concurencyLimit) {
       job.workerToken = workerToken
       await saveJob(job);
       await client.sAdd("jobs:running", job.id);
+
+      // CHANGED: every 10 seconds, show that this worker is still alive
+      heartbeat = setInterval(() => {
+        job.runningAt = Date.now();
+        saveJob(job).catch(console.error);
+      }, 10000);
 
       console.log(
         `[START] job=${job.id} active=${activeCount}`
@@ -100,10 +107,10 @@ export function JobQueue(concurencyLimit) {
       if (job.attempts >= job.maxAttempts) {
         job.status = "failed"
       } else {
-        job.status = "pending"
-        await enqueue(job.id)
+        job.status = "pending" // CHANGED: enqueue removed from here
       }
     } finally {
+      clearInterval(heartbeat); // CHANGED
       activeCount--;
       console.log(
         `[END] job=${job.id} active=${activeCount}`
@@ -114,6 +121,7 @@ export function JobQueue(concurencyLimit) {
           job.updatedAt = Date.now();
           await saveJob(job);
           await client.sRem("jobs:running", job.id);
+          if (job.status === "pending") await enqueue(job.id); // CHANGED: save first, then enqueue
         } catch (e) {
           console.error("Failed to update job status after execution", e);
         }
@@ -126,10 +134,4 @@ export function JobQueue(concurencyLimit) {
       }
     }
   }
-  // function list(){
-  //     const keys  = client.KEYS
-
-  // }
-  return { start, shutdown }
-
 }
