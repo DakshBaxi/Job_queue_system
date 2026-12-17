@@ -134,4 +134,5 @@ export function JobQueue(concurencyLimit) {
       }
     }
   }
+  return { start, shutdown }
 }
